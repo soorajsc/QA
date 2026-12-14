@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#131b18">
+<title>Playwright + TypeScript · SDET Interview Tracker</title>
+<style>:root {
+  font-family: "Inter", "Aptos", system-ui, sans-serif;
+  color: #1d2822;
+  background: #f6f7f3;
+  --ink: #19241e;
+  --muted: #58655d;
+  --line: #e1e6df;
+  --surface: #fff;
+  --accent: #c6f58c;
+  --green: #20583d;
+  --sidebar: #151e19;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select, textarea { font: inherit; }
+button, select { cursor: pointer; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid #397c54; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.layout { display: grid; grid-template-columns: 249px minmax(0, 1fr); min-height: 100vh; }
+.sidebar { position: sticky; top: 0; height: 100vh; height: 100dvh; background: var(--sidebar); color: #f0f5ed; display: flex; flex-direction: column; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 27px 22px 29px; }
+.mark { display: grid; place-items: center; width: 37px; aspect-ratio: 1; border-radius: 10px; background: var(--accent); color: #183220; font: 800 16px ui-monospace, monospace; }
+.brand strong { display: block; font-size: 16px; letter-spacing: -.025em; }
+.brand div span { color: #a6b5a8; font-size: 11px; display: block; margin-top: 3px; }
+.navigation { margin: 0 13px 21px; display: grid; gap: 5px; }
+.nav-button, .topic { width: 100%; border: 0; background: transparent; color: #b9c6bb; text-align: left; display: flex; align-items: center; border-radius: 8px; }
+.nav-button { padding: 10px 11px; gap: 11px; font-size: 13px; font-weight: 650; }
+.nav-icon { font-size: 17px; width: 17px; text-align: center; line-height: 1; }
+.nav-button:hover, .topic:hover { color: white; background: #222f27; }
+.nav-button.active { background: #27392b; color: #d2f9a9; }
+.sidebar button:focus-visible { outline-color: var(--accent); outline-offset: -2px; }
+.topics { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.sidebar-label { margin: 0 21px 8px; padding-top: 18px; border-top: 1px solid #344037; color: #9eafa2; font-size: 10px; font-weight: 750; letter-spacing: .13em; display: flex; justify-content: space-between; }
+.sidebar-label span { letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.topic-list { overflow-y: auto; padding: 0 11px 14px 13px; scrollbar-width: thin; scrollbar-color: #4a6250 transparent; }
+.topic { gap: 9px; min-height: 38px; padding: 7px 8px; font-size: 11.5px; line-height: 1.3; }
+.topic.active { color: #d2f9a9; background: #27392b; }
+.topic-id, .topic-count { font-family: ui-monospace, monospace; font-size: 10px; color: #93a994; flex: none; }
+.topic-name { flex: 1; }
+.sidebar-footer { display: flex; align-items: center; gap: 8px; padding: 16px 20px; border-top: 1px solid #344037; color: #adbbad; font-size: 11px; }
+.local-light, .project-light { width: 7px; height: 7px; border-radius: 50%; background: #a4e67b; flex: none; }
+
+.topbar { height: 65px; background: #fdfefa; border-bottom: 1px solid var(--line); padding: 0 clamp(20px, 3.2vw, 50px); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.breadcrumb { display: flex; align-items: center; gap: 11px; font-size: 12px; color: var(--muted); }
+.breadcrumb strong { color: var(--ink); font-weight: 650; }
+.content { max-width: 1440px; margin: auto; padding: 26px clamp(20px, 3.2vw, 50px) 50px; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border-radius: 8px; font-size: 13px; font-weight: 700; min-height: 40px; padding: 8px 14px; text-decoration: none; white-space: nowrap; }
+.secondary { background: #fff; border: 1px solid #dce3da; color: #2c3b31; }
+.secondary:hover { background: #edf3e9; }
+.compact { min-height: 34px; padding: 6px 11px; font-size: 12px; }
+.primary { background: var(--accent); border: 1px solid var(--accent); color: #1d321e; }
+.primary:hover { background: #dafab2; }
+.hero { isolation: isolate; overflow: hidden; position: relative; min-height: 299px; border-radius: 17px; background: radial-gradient(ellipse at 86% 54%, #314a32 0%, transparent 46%), linear-gradient(110deg, #182b22, #1b3025 68%, #253b2d); color: #f5f9ef; padding: 31px 35px; }
+.hero-content { position: relative; z-index: 1; max-width: min(570px, 67%); }
+.hero-project { display: inline-flex; align-items: center; gap: 8px; color: #d1e5c5; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
+.hero h1 { color: #fbfcf6; font-size: clamp(36px, 4.2vw, 66px); font-weight: 740; line-height: 1.005; letter-spacing: -.065em; margin: 12px 0; }
+.hero em { color: #c9f59d; font-style: normal; }
+.hero p { color: #c4d3c7; font-size: 14px; line-height: 1.55; margin: 13px 0 22px; max-width: 420px; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.target { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #c8d9ca; white-space: nowrap; }
+.target time { font-weight: 650; color: #f2faeb; }
+.calendar { width: 13px; height: 12px; border: 1px solid #bdd4bb; border-radius: 3px; display: inline-block; position: relative; background: linear-gradient(transparent 3px, #bdd4bb 3px, #bdd4bb 4px, transparent 4px); }
+.calendar::before { content: ""; position: absolute; top: -3px; left: 3px; width: 5px; height: 4px; border-inline: 1px solid #bdd4bb; }
+.hero-art { pointer-events: none; position: absolute; z-index: 0; inset: 0 0 0 52%; overflow: hidden; display: grid; place-items: center; background-image: radial-gradient(#aed09f32 1px, transparent 1px); background-size: 19px 19px; mask-image: linear-gradient(to right, transparent, #000 26%); }
+.orbit { position: absolute; border: 1px solid #acd49d32; border-radius: 50%; width: var(--size); height: var(--size); }
+.orbit-one { --size: 242px; }
+.orbit-two { --size: 316px; }
+.orbit-three { --size: 390px; }
+.tile { position: absolute; width: 133px; aspect-ratio: 1; border-radius: 28px; transform: rotate(-13deg); }
+.tile-shadow { background: #304a33; border: 1px solid #7fac65; translate: 10px 11px; }
+.tile-main { display: grid; place-items: center; background: linear-gradient(135deg, #d9fba9, #98cf78); color: #223f28; border: 1px solid #d1f8b2; box-shadow: 0 12px 35px #11201465; font: 800 48px ui-monospace, monospace; }
+.tile-label { position: absolute; bottom: 11px; right: 12px; font-size: 14px; }
+.float { position: absolute; display: grid; place-items: center; border-radius: 11px; width: 44px; aspect-ratio: 1; font-weight: 800; font-size: 22px; }
+.float-top { background: #3a563f; border: 1px solid #88ad7e; color: #cff8a3; transform: translate(104px,-71px) rotate(12deg); }
+.float-bottom { background: #263c2b; border: 1px solid #6b8a69; color: #c3e7b5; transform: translate(-107px,70px) rotate(8deg); }
+.spark { position: absolute; font: 18px ui-monospace, monospace; color: #9fc891; }
+.spark-one { transform: translate(-72px,-96px); }
+.spark-two { transform: translate(83px,88px); }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin: 19px 0 29px; }
+.stat { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 13px 15px 14px; }
+.stat-label { display: flex; gap: 7px; align-items: center; font-size: 12px; font-weight: 650; }
+.stat-icon { display: grid; place-items: center; flex: 0 0 25px; aspect-ratio: 1; border-radius: 7px; font-size: 15px; }
+.green { background: #e6f2e6; color: #235f3a; }
+.blue { background: #eaf0fb; color: #355782; }
+.amber { background: #f9efdb; color: #85581c; }
+.lilac { background: #eee9fb; color: #654884; }
+.stat-number { display: flex; align-items: baseline; gap: 5px; margin: 7px 0 5px; }
+.stat-number strong { color: var(--ink); font-size: 29px; line-height: 1.05; font-weight: 720; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.stat-number span, .stat-note { font-size: 11px; color: var(--muted); }
+progress { display: block; width: 100%; appearance: none; height: 5px; border: 0; border-radius: 20px; background: #eaf0e9; margin: 10px 0 3px; accent-color: #4a8f5e; }
+progress::-webkit-progress-bar { background: #eaf0e9; border-radius: 20px; }
+progress::-webkit-progress-value { background: #4a8f5e; border-radius: 20px; }
+progress::-moz-progress-bar { background: #4a8f5e; border-radius: 20px; }
+
+.section-head { display: flex; justify-content: space-between; gap: 12px; align-items: end; margin-bottom: 15px; }
+.section-head h2, .review h1 { font-size: 26px; letter-spacing: -.05em; margin: 0; line-height: 1.13; }
+.section-head p, .review p { margin: 6px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.view-count { font-size: 11.5px; white-space: nowrap; color: var(--muted); }
+.filters { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 200px) minmax(0, 155px); gap: 9px; margin-bottom: 14px; }
+.search { position: relative; }
+.magnifier { position: absolute; left: 14px; top: 13px; width: 12px; height: 12px; border: 1.5px solid #506459; border-radius: 50%; pointer-events: none; }
+.magnifier::after { content: ""; position: absolute; width: 6px; height: 1.5px; left: 8px; top: 9px; background: #506459; transform: rotate(45deg); transform-origin: left; }
+.search input, select, input[type=date], textarea { width: 100%; color: var(--ink); border: 1px solid #d9e2d8; background: #fff; border-radius: 8px; padding: 9px 11px; min-height: 39px; font-size: 13px; }
+.search input { padding-left: 37px; }
+select { text-overflow: ellipsis; }
+textarea { resize: vertical; }
+.question-list { display: grid; gap: 12px; }
+.group { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 15px; background: #edf2ea; }
+.group-head h3 { margin: 0; font-size: 13px; letter-spacing: -.015em; }
+.group-head span { font-size: 11px; color: var(--muted); flex: none; }
+.question { width: 100%; border: 0; border-top: 1px solid #ebefe9; background: #fff; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 12px; gap: 9px; align-items: center; padding: 12px 15px; text-align: left; color: var(--ink); }
+.question:hover { background: #f8fbf5; }
+.question:focus-visible { outline-offset: -3px; }
+.question-id { color: #647269; font-size: 11px; font-variant-numeric: tabular-nums; font-family: ui-monospace, monospace; }
+.question-title { font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.question-meta { display: flex; align-items: center; gap: 10px; }
+.chip { display: inline-flex; gap: 5px; align-items: center; justify-content: center; border-radius: 20px; font-size: 10px; font-weight: 650; padding: 4px 8px; white-space: nowrap; }
+.chip::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.chip.new { color: #505c55; background: #edf0ec; }
+.chip.progress { color: #345781; background: #e8f0fb; }
+.chip.complete { color: #275f3a; background: #e4f3e3; }
+.chip.revision { color: #774d11; background: #fbefd6; }
+.question-rating, .question-next { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.list-footer { text-align: center; margin-top: 18px; }
+.empty { border: 1px dashed #c8d7c8; border-radius: 12px; padding: 26px; text-align: center; color: var(--muted); }
+.empty p { margin: 0 0 12px; }
+.review-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px; margin-top: 24px; }
+.review-card { padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.review-card h2 { font-size: 15px; margin: 0 0 12px; }
+
+dialog { color: var(--ink); width: min(675px, calc(100% - 26px)); max-height: min(850px, calc(100% - 26px)); border: 1px solid var(--line); border-radius: 16px; padding: 0; box-shadow: 0 16px 65px #13231a44; }
+dialog[open] { display: flex; flex-direction: column; }
+dialog::backdrop { background: #0e1c16aa; }
+.dialog-header { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+.dialog-header h2 { margin: 0; font-size: clamp(20px, 3vw, 27px); line-height: 1.15; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.dialog-kicker { color: var(--green); font-size: 11px; font-weight: 750; margin: 0 0 6px; }
+.icon-button { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border: 1px solid #dce3da; border-radius: 8px; background: white; color: var(--ink); font-size: 22px; line-height: 1; }
+.icon-button:hover { background: #edf3e9; }
+.icon-button:disabled { opacity: .4; }
+.dialog-body { padding: 17px 22px; overflow: auto; }
+.dialog-body p { margin: 0 0 12px; color: var(--muted); line-height: 1.55; font-size: 13px; }
+.guidance { background: #edf5ea; padding: 12px 14px; border-radius: 9px; margin-bottom: 11px; font-size: 13px; }
+.guidance p, .followup p { margin: 4px 0 0; }
+.followup { color: var(--green); margin: 0 0 16px; font-size: 13px; }
+.followup summary { font-weight: 650; cursor: pointer; }
+.field { display: grid; gap: 5px; color: var(--ink); font-size: 12px; font-weight: 650; min-width: 0; }
+.field textarea, .field select, .field input { font-weight: 400; min-width: 0; }
+.field textarea { font-family: ui-monospace, monospace; }
+.field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+.checklist { margin: 16px 0 0; border: 1px solid var(--line); border-radius: 9px; padding: 9px 12px 11px; display: grid; gap: 8px; }
+.checklist legend { padding: 0 4px; font-size: 12px; font-weight: 700; }
+.checklist label { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+.checklist input { accent-color: var(--green); margin: 0; width: 15px; height: 15px; }
+.dialog-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 12px 22px; }
+.position { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.complete-button { background: #245938; color: #fff; border: 1px solid #245938; }
+.complete-button:hover { background: #1c472c; }
+.complete-button:disabled { opacity: .55; }
+.backup-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.confirm-import { padding-top: 10px; border-top: 1px solid var(--line); }
+#backupFeedback:empty { display: none; }
+#backupFeedback { margin-top: 12px; }
+.noscript { position: fixed; bottom: 0; margin: 0; width: 100%; padding: 14px; text-align: center; background: #fff2c7; }
+
+@media (max-width: 1080px) {
+  .layout { grid-template-columns: 216px minmax(0,1fr); }
+  .hero { padding-inline: 27px; }
+}
+@media (max-width: 850px) {
+  .layout { grid-template-columns: 187px minmax(0,1fr); }
+  .brand { padding-inline: 14px; gap: 8px; }
+  .brand div span { font-size: 10px; }
+  .stat { padding-inline: 11px; }
+  .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .hero-art { inset-inline-start: 56%; opacity: .78; }
+  .filters { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .search { grid-column: 1 / -1; }
+}
+@media (max-width: 650px) {
+  .layout { display: block; }
+  .sidebar { position: static; height: auto; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 10px 13px; gap: 7px; }
+  .brand { padding: 0; }
+  .brand strong { font-size: 14px; }
+  .mark { width: 30px; font-size: 13px; border-radius: 8px; }
+  .navigation { display: flex; margin: 0; }
+  .nav-button { width: auto; padding: 8px; font-size: 11px; gap: 5px; }
+  .nav-icon { display: none; }
+  .topics, .sidebar-footer { display: none; }
+  .topbar { height: 48px; padding-inline: 14px; }
+  .content { padding: 14px 13px 32px; }
+  .hero { min-height: 0; padding: 23px 18px; }
+  .hero h1 { font-size: clamp(32px, 8vw, 48px); }
+  .hero-content { max-width: 100%; }
+  .hero p { max-width: 320px; margin-bottom: 16px; }
+  .hero-art { opacity: .21; inset-inline-start: 40%; }
+  .tile { scale: .7; }
+  .float { display: none; }
+  .stats { margin: 12px 0 22px; gap: 8px; }
+  .stat-label { font-size: 11px; }
+  .section-head { align-items: start; flex-direction: column; gap: 7px; }
+  .question { grid-template-columns: 31px minmax(0,1fr) auto; padding-inline: 10px; gap: 5px; }
+  .question-next, .question-rating { display: none; }
+  .group-head { padding-inline: 10px; }
+  .dialog-header, .dialog-body, .dialog-footer { padding-inline: 13px; }
+  .review-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" aria-label="Tracker navigation">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">&lt;/&gt;</span>
+      <div><strong>SDET Prep</strong><span>Playwright + TypeScript</span></div>
+    </div>
+    <nav class="navigation" aria-label="Views">
+      <button id="libraryNav" class="nav-button active" type="button" aria-current="page"><span aria-hidden="true" class="nav-icon">▦</span> Question bank</button>
+      <button id="reviewNav" class="nav-button" type="button"><span aria-hidden="true" class="nav-icon">▤</span> Final review</button>
+    </nav>
+    <nav class="topics" aria-label="Syllabus">
+      <div class="sidebar-label">SYLLABUS <span>23</span></div>
+      <div id="topicNav" class="topic-list"></div>
+    </nav>
+    <div class="sidebar-footer"><span class="local-light" aria-hidden="true"></span><span id="storageLabel">Progress saved on this browser</span></div>
+  </aside>
+
+  <main id="main">
+    <header class="topbar">
+      <div class="breadcrumb"><span>Study workspace</span><span aria-hidden="true">/</span><strong id="breadcrumb">Question bank</strong></div>
+      <button class="button secondary compact" id="backupButton" type="button"><span aria-hidden="true">⇅</span> Backup</button>
+    </header>
+
+    <div id="library" class="content">
+      <section class="hero" aria-labelledby="pageTitle">
+        <div class="hero-content">
+          <div class="hero-project"><span aria-hidden="true" class="project-light"></span> DEMO WEB SHOP</div>
+          <h1 id="pageTitle">Senior SDET<br><em>Interview Tracker</em></h1>
+          <p>Practice Playwright and TypeScript, build confidence, and track what’s ready for interview day.</p>
+          <div class="hero-actions">
+            <button id="startPractice" class="button primary" type="button">Start practice <span aria-hidden="true">→</span></button>
+            <span class="target"><span aria-hidden="true" class="calendar"></span><span>Target <time datetime="2026-12-20">20 Dec 2026</time></span></span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+          <div class="tile tile-shadow"></div>
+          <div class="tile tile-main"><span>&lt;/&gt;</span><span class="tile-label">TS</span></div>
+          <div class="float float-top">✓</div><div class="float float-bottom">⌘</div>
+          <i class="spark spark-one">+</i><i class="spark spark-two">+</i>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Overall progress">
+        <article class="stat">
+          <div class="stat-label"><span class="stat-icon green" aria-hidden="true">✓</span> Completed</div>
+          <div class="stat-number"><strong id="completedCount">0</strong><span>/ 298</span></div>
+          <progress id="progressBar" value="0" max="298" aria-label="Completion progress"></progress>
+        </article>
+        <article class="stat">
+          <div class="stat-label"><span class="stat-icon blue" aria-hidden="true">◷</span> In progress</div>
+          <div class="stat-number"><strong id="inProgressCount">0</strong></div>
+          <div class="stat-note" id="notStartedLabel">298 not started</div>
+        </article>
+        <article class="stat">
+          <div class="stat-label"><span class="stat-icon amber" aria-hidden="true">↻</span> Needs revision</div>
+          <div class="stat-number"><strong id="revisionCount">0</strong></div>
+          <div class="stat-note" id="dueLabel">0 due for revision</div>
+        </article>
+        <article class="stat">
+          <div class="stat-label"><span class="stat-icon lilac" aria-hidden="true">☆</span> Avg. confidence</div>
+          <div class="stat-number"><strong id="confidenceValue">—</strong><span>/ 5</span></div>
+          <div class="stat-note" id="ratedLabel">0 prompts rated</div>
+        </article>
+      </section>
+
+      <section class="question-section" aria-labelledby="bankTitle">
+        <div class="section-head">
+          <div><h2 id="bankTitle">Question bank</h2><p>Practice interview questions, coding exercises, and real-world scenarios.</p></div>
+          <div class="view-count" id="resultCount" aria-live="polite"></div>
+        </div>
+        <div class="filters">
+          <label class="search"><span class="magnifier" aria-hidden="true"></span><span class="sr-only">Search prompts</span><input id="search" type="search" autocomplete="off" placeholder="Search questions or topics…"></label>
+          <label class="filter-label"><span class="sr-only">Filter by topic</span><select id="topicFilter"><option value="all">All topics</option></select></label>
+          <label class="filter-label"><span class="sr-only">Filter by status</span><select id="statusFilter">
+            <option value="all">All statuses</option><option value="new">Not started</option><option value="progress">In progress</option><option value="complete">Completed</option><option value="revision">Needs revision</option><option value="due">Due for revision</option>
+          </select></label>
+        </div>
+        <div id="questionList" class="question-list"></div>
+        <div class="list-footer" id="listFooter" hidden><button class="button secondary" id="loadMore" type="button">Show more questions</button></div>
+      </section>
+    </div>
+
+    <section id="review" class="content review" hidden aria-labelledby="reviewTitle">
+      <h1 id="reviewTitle">Final preparation review</h1>
+      <p>Record your completion date and overall confidence for each interview area.</p>
+      <div class="review-grid" id="reviewGrid"></div>
+    </section>
+  </main>
+</div>
+<div id="announcement" class="sr-only" role="status"></div>
+
+<dialog id="practiceDialog" aria-labelledby="practiceTitle">
+  <div class="dialog-header">
+    <div><div class="dialog-kicker" id="practiceTopic"></div><h2 id="practiceTitle"></h2></div>
+    <button type="button" class="icon-button" id="closePractice" aria-label="Close practice">×</button>
+  </div>
+  <div class="dialog-body">
+    <div class="guidance"><strong id="guideTitle"></strong><p id="practiceGuide"></p></div>
+    <details class="followup" id="followup"><summary>Reveal a follow-up question</summary><p id="followupText"></p></details>
+    <label class="field">Practice notes or code<textarea id="notes" rows="5" placeholder="Draft your answer, paste a code sample, or note what to revisit…"></textarea></label>
+    <div class="field-row">
+      <label class="field">Status<select id="practiceStatus"></select></label>
+      <label class="field">Confidence<select id="practiceConfidence"></select></label>
+      <label class="field">Revision date<input id="practiceDate" type="date"></label>
+    </div>
+    <fieldset class="checklist">
+      <legend>Completion checklist</legend>
+      <label><input class="skill-check" type="checkbox" value="explain"> I can explain the topic without notes.</label>
+      <label><input class="skill-check" type="checkbox" value="code"> I can write or interpret relevant code.</label>
+      <label><input class="skill-check" type="checkbox" value="followup"> I can answer at least one follow-up.</label>
+    </fieldset>
+  </div>
+  <div class="dialog-footer">
+    <div class="position"><button id="prevPractice" class="icon-button" type="button" aria-label="Previous prompt">‹</button><span id="practicePosition"></span><button id="nextPractice" class="icon-button" type="button" aria-label="Next prompt">›</button></div>
+    <button id="markComplete" type="button" class="button complete-button">Mark completed</button>
+  </div>
+</dialog>
+
+<dialog id="backupDialog" aria-labelledby="backupTitle">
+  <div class="dialog-header"><h2 id="backupTitle">Progress backup</h2><button type="button" id="closeBackup" class="icon-button" aria-label="Close backup">×</button></div>
+  <div class="dialog-body">
+    <p>Your progress is stored in this browser. Export a JSON backup to move it to another browser or to the downloaded HTML page.</p>
+    <div class="backup-actions">
+      <button type="button" class="button complete-button" id="exportButton">Export progress</button>
+      <button type="button" class="button secondary" id="importButton">Import progress</button>
+      <a id="downloadPage" class="button secondary" href="playwright-interview-tracker.html" download>Download HTML</a>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <p id="backupFeedback" role="status"></p>
+    <div id="confirmImport" class="confirm-import" hidden>
+      <p>Replace this browser’s progress with the selected backup?</p>
+      <button type="button" class="button complete-button" id="replaceButton">Replace progress</button>
+      <button type="button" class="button secondary" id="cancelImport">Cancel</button>
+    </div>
+  </div>
+</dialog>
+<noscript><p class="noscript">Enable JavaScript to practice and track progress in this page.</p></noscript>
+<script id="syllabus" type="application/json">{"sections": [{"id": 1, "title": "Playwright Fundamentals", "items": [{"id": 1, "title": "What is Playwright? Features and advantages"}, {"id": 2, "title": "Explain Playwright architecture"}, {"id": 3, "title": "How does Playwright communicate with browsers?"}, {"id": 4, "title": "Playwright vs Selenium"}, {"id": 5, "title": "Playwright vs Cypress"}, {"id": 6, "title": "Supported browsers and programming languages"}, {"id": 7, "title": "Headless vs headed execution"}, {"id": 8, "title": "What is Playwright Test Runner?"}, {"id": 9, "title": "What is @playwright/test?"}, {"id": 10, "title": "test(), test.describe(), test.only(), test.skip(), test.fixme(), test.fail()"}, {"id": 11, "title": "What is test.step()?"}]}, {"id": 2, "title": "Browser, BrowserContext and Page", "items": [{"id": 12, "title": "What is Browser?"}, {"id": 13, "title": "What is BrowserContext?"}, {"id": 14, "title": "What is Page?"}, {"id": 15, "title": "Browser vs BrowserContext vs Page"}, {"id": 16, "title": "How to create multiple browser contexts?"}, {"id": 17, "title": "How to handle multiple tabs and windows?"}, {"id": 18, "title": "How to handle multiple users in one test?"}, {"id": 19, "title": "How does browser context isolation work?"}]}, {"id": 3, "title": "Locators and Element Identification", "items": [{"id": 20, "title": "What are Playwright locators?"}, {"id": 21, "title": "locator() vs getByRole()"}, {"id": 22, "title": "getByText(), getByLabel(), getByPlaceholder()"}, {"id": 23, "title": "getByTestId(), getByAltText()"}, {"id": 24, "title": "CSS selectors and XPath"}, {"id": 25, "title": "CSS vs XPath"}, {"id": 26, "title": "Chained and nested locators"}, {"id": 27, "title": "filter({ hasText }) and filter({ has })"}, {"id": 28, "title": "first(), last(), nth()"}, {"id": 29, "title": "count(), all(), allTextContents()"}, {"id": 30, "title": "textContent() vs innerText()"}, {"id": 31, "title": "How to handle dynamic locators?"}, {"id": 32, "title": "What is strict mode violation?"}, {"id": 33, "title": "How to handle duplicate elements?"}, {"id": 34, "title": "How to identify elements without IDs?"}, {"id": 35, "title": "How to handle dynamically generated attributes?"}]}, {"id": 4, "title": "Actions and Interactions", "items": [{"id": 36, "title": "click(), dblclick(), right-click"}, {"id": 37, "title": "fill() vs type() vs press()"}, {"id": 38, "title": "clear(), focus(), blur()"}, {"id": 39, "title": "check(), uncheck(), setChecked()"}, {"id": 40, "title": "selectOption()"}, {"id": 41, "title": "hover() and dragTo()"}, {"id": 42, "title": "Keyboard and mouse operations"}, {"id": 43, "title": "File upload and download"}, {"id": 44, "title": "How to handle disabled, hidden and read-only elements?"}]}, {"id": 5, "title": "Auto-waiting and Synchronization", "items": [{"id": 45, "title": "What is auto-waiting?"}, {"id": 46, "title": "Explain actionability checks"}, {"id": 47, "title": "What conditions are checked before click()?"}, {"id": 48, "title": "Auto-waiting vs explicit waiting"}, {"id": 49, "title": "waitFor() and locator waiting"}, {"id": 50, "title": "waitForSelector()"}, {"id": 51, "title": "waitForLoadState()"}, {"id": 52, "title": "waitForURL()"}, {"id": 53, "title": "waitForResponse() and waitForRequest()"}, {"id": 54, "title": "waitForFunction()"}, {"id": 55, "title": "load vs domcontentloaded vs networkidle"}, {"id": 56, "title": "Why avoid waitForTimeout()?"}, {"id": 57, "title": "How to handle AJAX and slow-loading elements?"}]}, {"id": 6, "title": "Assertions and Validations", "items": [{"id": 58, "title": "What are assertions?"}, {"id": 59, "title": "Playwright expect()"}, {"id": 60, "title": "toBeVisible() and toBeHidden()"}, {"id": 61, "title": "toHaveText() and toContainText()"}, {"id": 62, "title": "toHaveValue()"}, {"id": 63, "title": "toBeEnabled() and toBeDisabled()"}, {"id": 64, "title": "toBeChecked()"}, {"id": 65, "title": "toHaveAttribute()"}, {"id": 66, "title": "toHaveURL() and toHaveTitle()"}, {"id": 67, "title": "toHaveCount()"}, {"id": 68, "title": "Hard vs soft assertions"}, {"id": 69, "title": "Web-first assertions"}, {"id": 70, "title": "expect.poll() and expect.toPass()"}, {"id": 71, "title": "Assertion timeout vs test timeout"}]}, {"id": 7, "title": "Handling Web Elements", "items": [{"id": 72, "title": "Radio buttons and checkboxes"}, {"id": 73, "title": "Native dropdowns"}, {"id": 74, "title": "Custom and dynamic dropdowns"}, {"id": 75, "title": "Web tables and pagination"}, {"id": 76, "title": "Search and sorting in tables"}, {"id": 77, "title": "Iframes and nested iframes"}, {"id": 78, "title": "JavaScript alerts, confirm and prompt"}, {"id": 79, "title": "Multiple tabs, popups and windows"}, {"id": 80, "title": "File upload and download"}, {"id": 81, "title": "Shadow DOM"}, {"id": 82, "title": "Date pickers, tooltips and sliders"}, {"id": 83, "title": "SVG elements"}]}, {"id": 8, "title": "Page Object Model and Framework Design", "items": [{"id": 84, "title": "What is Page Object Model?"}, {"id": 85, "title": "Advantages of POM"}, {"id": 86, "title": "POM vs Page Factory"}, {"id": 87, "title": "Page Elements vs Page Steps"}, {"id": 88, "title": "What is WebCommons?"}, {"id": 89, "title": "How to design reusable methods?"}, {"id": 90, "title": "How to avoid duplicate code?"}, {"id": 91, "title": "How to maintain locators?"}, {"id": 92, "title": "Where should assertions be placed?"}, {"id": 93, "title": "How to design a scalable automation framework?"}, {"id": 94, "title": "How to manage URLs and environments?"}, {"id": 95, "title": "How to manage test data and credentials?"}, {"id": 96, "title": "How to implement logging and reporting?"}, {"id": 97, "title": "How to structure UI and API automation?"}, {"id": 98, "title": "How to explain your framework architecture?"}, {"id": 99, "title": "How would you improve an existing framework?"}]}, {"id": 9, "title": "Fixtures and Hooks", "items": [{"id": 100, "title": "What are fixtures?"}, {"id": 101, "title": "Built-in fixtures: page, context, browser, request"}, {"id": 102, "title": "Custom fixtures"}, {"id": 103, "title": "test.extend()"}, {"id": 104, "title": "Test-scoped vs worker-scoped fixtures"}, {"id": 105, "title": "Fixture dependencies"}, {"id": 106, "title": "Fixture setup and teardown"}, {"id": 107, "title": "What are hooks?"}, {"id": 108, "title": "beforeAll(), beforeEach(), afterEach(), afterAll()"}, {"id": 109, "title": "Hooks vs fixtures"}, {"id": 110, "title": "When to use fixtures instead of hooks?"}, {"id": 111, "title": "How to initialise Page Objects using fixtures?"}]}, {"id": 10, "title": "Configuration and Test Execution", "items": [{"id": 112, "title": "Explain playwright.config.ts"}, {"id": 113, "title": "testDir and testMatch"}, {"id": 114, "title": "Test timeout and expect timeout"}, {"id": 115, "title": "Workers and fullyParallel"}, {"id": 116, "title": "Retries"}, {"id": 117, "title": "Reporter configuration"}, {"id": 118, "title": "use: browserName, baseURL, headless, viewport"}, {"id": 119, "title": "Screenshot, video and trace configuration"}, {"id": 120, "title": "Multiple browser projects"}, {"id": 121, "title": "Device emulation"}, {"id": 122, "title": "grep and grepInvert"}, {"id": 123, "title": "Global setup and teardown"}, {"id": 124, "title": "Serial vs parallel execution"}, {"id": 125, "title": "Test isolation"}, {"id": 126, "title": "Sharding"}, {"id": 127, "title": "Command-line execution and debugging options"}]}, {"id": 11, "title": "Authentication and Session Management", "items": [{"id": 128, "title": "How to automate login?"}, {"id": 129, "title": "Cookies, localStorage and sessionStorage"}, {"id": 130, "title": "What is storageState?"}, {"id": 131, "title": "Save and reuse authentication state"}, {"id": 132, "title": "Authentication using globalSetup"}, {"id": 133, "title": "Authentication setup project"}, {"id": 134, "title": "Multiple user authentication"}, {"id": 135, "title": "Session expiration and logout validation"}, {"id": 136, "title": "Secure credential handling"}]}, {"id": 12, "title": "Network Interception and Mocking", "items": [{"id": 137, "title": "What is network interception?"}, {"id": 138, "title": "page.route()"}, {"id": 139, "title": "route.fulfill()"}, {"id": 140, "title": "route.continue()"}, {"id": 141, "title": "route.abort() and route.fallback()"}, {"id": 142, "title": "How to mock API responses?"}, {"id": 143, "title": "Modify request headers and payloads"}, {"id": 144, "title": "Block images and CSS"}, {"id": 145, "title": "Mock HTTP 400, 401, 403 and 500 responses"}, {"id": 146, "title": "Request and response events"}, {"id": 147, "title": "requestfailed vs HTTP error response"}, {"id": 148, "title": "Offline testing"}, {"id": 149, "title": "How to test UI behaviour when an API fails?"}]}, {"id": 13, "title": "API Testing with Playwright", "items": [{"id": 150, "title": "What is API testing in Playwright?"}, {"id": 151, "title": "What is APIRequestContext?"}, {"id": 152, "title": "GET, POST, PUT, PATCH and DELETE"}, {"id": 153, "title": "Request headers and query parameters"}, {"id": 154, "title": "Request body and response body"}, {"id": 155, "title": "Validate status, headers and response data"}, {"id": 156, "title": "Bearer token and Basic authentication"}, {"id": 157, "title": "API chaining and extracting IDs"}, {"id": 158, "title": "CRUD testing"}, {"id": 159, "title": "JSON schema validation"}, {"id": 160, "title": "API fixtures"}, {"id": 161, "title": "API vs UI testing"}, {"id": 162, "title": "API + UI integration testing"}, {"id": 163, "title": "Create data through API and validate through UI"}]}, {"id": 14, "title": "TypeScript for Playwright", "items": [{"id": 164, "title": "var, let and const"}, {"id": 165, "title": "Data types and type annotations"}, {"id": 166, "title": "Functions and arrow functions"}, {"id": 167, "title": "Parameters and return types"}, {"id": 168, "title": "Arrays and array methods"}, {"id": 169, "title": "Objects and destructuring"}, {"id": 170, "title": "Interfaces vs type aliases"}, {"id": 171, "title": "Union and optional types"}, {"id": 172, "title": "Classes and constructors"}, {"id": 173, "title": "Encapsulation, inheritance and polymorphism"}, {"id": 174, "title": "Abstraction and composition"}, {"id": 175, "title": "Access modifiers and static members"}, {"id": 176, "title": "Abstract classes"}, {"id": 177, "title": "Dependency injection"}, {"id": 178, "title": "Promises and async/await"}, {"id": 179, "title": "Try/catch and error handling"}, {"id": 180, "title": "Generics"}, {"id": 181, "title": "Modules and imports/exports"}, {"id": 182, "title": "Page, Locator and Promise types"}, {"id": 183, "title": "Interfaces for API responses"}]}, {"id": 15, "title": "Debugging and Troubleshooting", "items": [{"id": 184, "title": "Playwright Inspector"}, {"id": 185, "title": "page.pause()"}, {"id": 186, "title": "Trace Viewer"}, {"id": 187, "title": "Debug mode and VS Code debugging"}, {"id": 188, "title": "Screenshots and videos"}, {"id": 189, "title": "Reading stack traces"}, {"id": 190, "title": "Debug locator and timeout failures"}, {"id": 191, "title": "Debug strict mode violations"}, {"id": 192, "title": "Debug tests failing only in CI"}, {"id": 193, "title": "Browser DevTools with Playwright"}]}, {"id": 16, "title": "Reporting and Allure", "items": [{"id": 194, "title": "Built-in HTML reporter"}, {"id": 195, "title": "List, line, JSON and JUnit reporters"}, {"id": 196, "title": "Allure integration"}, {"id": 197, "title": "Generate and open Allure reports"}, {"id": 198, "title": "allure-results vs allure-report"}, {"id": 199, "title": "Publish reports in CI/CD"}, {"id": 200, "title": "Test result statuses and failure investigation"}]}, {"id": 17, "title": "Git and CI/CD", "items": [{"id": 201, "title": "Git basics: clone, pull, push"}, {"id": 202, "title": "Branching, merging and pull requests"}, {"id": 203, "title": "GitLab repository management"}, {"id": 204, "title": "What is CI/CD?"}, {"id": 205, "title": "Explain .gitlab-ci.yml"}, {"id": 206, "title": "Pipeline stages and jobs"}, {"id": 207, "title": "Install dependencies and browsers in CI"}, {"id": 208, "title": "Run Playwright tests in CI"}, {"id": 209, "title": "Environment variables and secrets"}, {"id": 210, "title": "Publish reports and save artifacts"}, {"id": 211, "title": "Parallel execution in CI"}, {"id": 212, "title": "Scheduled pipelines and smoke tests"}, {"id": 213, "title": "Troubleshoot failed pipelines"}]}, {"id": 18, "title": "Flaky Tests and Framework Optimisation", "items": [{"id": 214, "title": "What are flaky tests?"}, {"id": 215, "title": "Common causes of flaky tests"}, {"id": 216, "title": "How to identify flaky tests?"}, {"id": 217, "title": "Retry strategies and limitations"}, {"id": 218, "title": "Avoid hard-coded waits"}, {"id": 219, "title": "Locator stability and test independence"}, {"id": 220, "title": "Test data conflicts during parallel execution"}, {"id": 221, "title": "Reduce test execution time"}, {"id": 222, "title": "API-based test data setup"}, {"id": 223, "title": "Framework maintainability and optimisation"}]}, {"id": 19, "title": "Cross-browser and Device Testing", "items": [{"id": 224, "title": "Chromium vs Firefox vs WebKit"}, {"id": 225, "title": "Cross-browser testing strategy"}, {"id": 226, "title": "Browser-specific failures"}, {"id": 227, "title": "Responsive and viewport testing"}, {"id": 228, "title": "Mobile device emulation"}, {"id": 229, "title": "Touch events"}, {"id": 230, "title": "Geolocation and permissions"}, {"id": 231, "title": "Timezone and locale emulation"}]}, {"id": 20, "title": "Advanced Testing Concepts", "items": [{"id": 232, "title": "Visual regression testing"}, {"id": 233, "title": "Screenshot comparison"}, {"id": 234, "title": "Accessibility testing"}, {"id": 235, "title": "Keyboard accessibility"}, {"id": 236, "title": "Performance testing concepts"}, {"id": 237, "title": "Offline application testing"}, {"id": 238, "title": "Multi-user and role-based access testing"}, {"id": 239, "title": "Payment workflow testing"}, {"id": 240, "title": "OTP and CAPTCHA automation strategy"}, {"id": 241, "title": "WebSocket testing"}, {"id": 242, "title": "Dynamic content testing"}]}, {"id": 21, "title": "Practical Coding Exercises", "items": [{"id": 243, "title": "Automate login page"}, {"id": 244, "title": "Registration with field validations"}, {"id": 245, "title": "Search product and add to cart"}, {"id": 246, "title": "Verify cart quantity and total"}, {"id": 247, "title": "Complete checkout workflow"}, {"id": 248, "title": "Handle dynamic dropdown"}, {"id": 249, "title": "Extract and validate web table data"}, {"id": 250, "title": "Find a record across table pagination"}, {"id": 251, "title": "Handle multiple tabs"}, {"id": 252, "title": "Handle iframe"}, {"id": 253, "title": "File upload and download"}, {"id": 254, "title": "Handle JavaScript alert"}, {"id": 255, "title": "Mock API response"}, {"id": 256, "title": "Validate UI after API failure"}, {"id": 257, "title": "Reuse authentication state"}, {"id": 258, "title": "Implement custom fixture"}, {"id": 259, "title": "Parameterise tests using JSON"}, {"id": 260, "title": "Execute tests across browsers"}, {"id": 261, "title": "Debug failed test using trace"}, {"id": 262, "title": "End-to-end purchase workflow"}]}, {"id": 22, "title": "Real-world Scenario-based Questions", "items": [{"id": 263, "title": "Locator works locally but fails in CI"}, {"id": 264, "title": "Element visible but click fails"}, {"id": 265, "title": "Application loads data asynchronously"}, {"id": 266, "title": "Test passes alone but fails in suite"}, {"id": 267, "title": "Parallel tests update same account"}, {"id": 268, "title": "Login is slow in every test"}, {"id": 269, "title": "API returns 500 and UI must show error"}, {"id": 270, "title": "Dropdown contains thousands of values"}, {"id": 271, "title": "Find record across multiple table pages"}, {"id": 272, "title": "Automate OTP authentication"}, {"id": 273, "title": "Chromium passes but WebKit fails"}, {"id": 274, "title": "Random failure once in 20 executions"}, {"id": 275, "title": "Multiple workers use the same test data"}, {"id": 276, "title": "Design framework for 500 test cases"}, {"id": 277, "title": "Execute smoke tests after deployment"}, {"id": 278, "title": "Automate third-party payment gateway"}, {"id": 279, "title": "Backend API is unavailable"}, {"id": 280, "title": "Manage QA, staging and production environments"}, {"id": 281, "title": "Reduce 60-minute regression to 20 minutes"}]}, {"id": 23, "title": "Your Framework — Project-specific Interview Questions", "items": [{"id": 282, "title": "Explain your complete framework architecture"}, {"id": 283, "title": "Why separate Page Elements and Page Steps?"}, {"id": 284, "title": "Why did you create WebCommons?"}, {"id": 285, "title": "Explain test-to-locator dataflow"}, {"id": 286, "title": "How do you initialise Page Objects?"}, {"id": 287, "title": "How do you manage class dependencies?"}, {"id": 288, "title": "How do you manage test data?"}, {"id": 289, "title": "How do you manage URLs and environments?"}, {"id": 290, "title": "How do you manage credentials securely?"}, {"id": 291, "title": "Explain your playwright.config.ts"}, {"id": 292, "title": "How do you implement custom fixtures?"}, {"id": 293, "title": "How do you manage parallel execution?"}, {"id": 294, "title": "How do you handle test failures?"}, {"id": 295, "title": "Explain Allure integration"}, {"id": 296, "title": "Explain GitLab CI integration"}, {"id": 297, "title": "What challenges did you face building the framework?"}, {"id": 298, "title": "What improvements would you make to your framework?"}]}], "review": ["Playwright fundamentals", "Locators and actions", "Waits and assertions", "POM and framework", "Fixtures and configuration", "Authentication and network", "API testing", "TypeScript", "Debugging and reporting", "Git and CI/CD", "Scenarios and coding", "Framework explanation"]}</script>
+<script>'use strict';
+
+const byId = (id) => document.getElementById(id);
+const syllabus = JSON.parse(byId('syllabus').textContent);
+const questions = syllabus.sections.flatMap((section) => section.items.map((item) => ({
+  ...item,
+  section: section.id,
+  sectionTitle: section.title,
+})));
+const byQuestion = new Map(questions.map((question) => [question.id, question]));
+const statuses = {
+  new: 'Not started',
+  progress: 'In progress',
+  complete: 'Completed',
+  revision: 'Needs revision',
+};
+const confidenceLabels = ['Not rated', '1 · Just started', '2 · Need practice', '3 · Can explain', '4 · Can apply', '5 · Interview ready'];
+const checkKeys = ['explain', 'code', 'followup'];
+const storageKey = 'sdet-interview-tracker-v1';
+const pageSize = 25;
+
+const guidance = [
+  ['Give a one-minute explanation with a concrete Playwright example and one trade-off.', 'What would change about your answer if the same suite had to run across all three browser engines?'],
+  ['Draw Browser → BrowserContext → Page and trace where the state for your example lives.', 'Which state would two tabs share, and what changes if they use separate contexts?'],
+  ['Write the locator against a Demo Web Shop screen and explain what makes it stable.', 'How would you refine the locator if a second matching element were added to the page?'],
+  ['Show the Playwright call, its target, and the assertion that verifies the outcome.', 'How would you tell whether a failed action came from the locator or the element’s current state?'],
+  ['Describe the signal you would wait for, what initiates it, and how you would handle a timeout.', 'How would you avoid missing a fast response between triggering the action and waiting for it?'],
+  ['Write a positive and negative assertion. Explain what retries and where the timeout comes from.', 'What changes if you replace the locator assertion with an assertion on a previously captured value?'],
+  ['Use a small markup example and write the locator or event handling you would use.', 'Which assertion proves the interaction worked from the user’s perspective?'],
+  ['Use your Demo Web Shop structure to explain ownership and show one method signature.', 'Where would a checkout change land in your framework, and how would you keep it from spreading across unrelated tests?'],
+  ['Sketch fixture setup, how the test consumes it, and where teardown runs.', 'How would the behavior change if two workers used this fixture at the same time?'],
+  ['Sketch the relevant config or command and explain its effect on a local and CI run.', 'How would you verify the selected config was actually applied to this run?'],
+  ['Describe the account, browser context, and session lifecycle through one test.', 'How would you keep parallel tests isolated while reusing authenticated state?'],
+  ['Name the exact request or response to observe or mock, then define the expected UI state.', 'What bug could the mock hide, and what separate test would catch it?'],
+  ['Choose an endpoint and sketch the request, response assertions, and test data cleanup.', 'How would you diagnose a passing status check paired with an invalid response body?'],
+  ['Write a small TypeScript example from a test or framework module and explain what the type checker guarantees.', 'Which part of the example still needs runtime validation, and why?'],
+  ['Walk through the first artifact you would open, the evidence you would look for, and your next experiment.', 'What evidence would distinguish an application regression from a timing issue in the test?'],
+  ['Explain where the report comes from, what it contains, and how a teammate would use it to investigate.', 'How would you preserve and share useful evidence from a failed CI run?'],
+  ['Give a concrete Git command or CI job example, and explain how you would verify it worked.', 'What would you inspect first if this worked locally but failed in the pipeline?'],
+  ['Start with an observed symptom, propose a cause, then describe how you would measure the fix.', 'How would you demonstrate that the change fixed the underlying problem over repeated runs?'],
+  ['Pick a browser and device matrix for a shopping flow and justify the cases you include.', 'Which findings from browser emulation would you still want to confirm on a physical device?'],
+  ['Pick a business risk, define an observable success criterion, and explain your test approach.', 'What fixture or environment would make this test repeatable, and what would still need separate coverage?'],
+  ['Write a Playwright test with setup, one user action sequence, and assertions on the outcome.', 'What edge case would you add and how would you keep the exercise deterministic?'],
+  ['State your first hypothesis, the evidence you would collect, and how you would verify the fix.', 'What would make you rule out your initial hypothesis?'],
+  ['Use one real Demo Web Shop example. Name the test, the files or classes it uses, and a trade-off you made.', 'What would you change first if the framework had to support another team or application?'],
+];
+
+const codingTasks = [
+  'Cover a valid login and one rejected login. Assert a signed-in control on success and the visible validation message on failure.',
+  'Generate a unique email and cover a successful registration plus a missing or invalid field. Assert both outcomes.',
+  'Search for a known product, scope the action to its result, then assert the correct item appears in the cart.',
+  'Update the quantity for a known item. Assert the quantity and subtotal using the item price and expected arithmetic.',
+  'Prepare a cart and use test checkout data. Verify the confirmation and a stable order reference.',
+  'Open a custom dropdown, wait for the target option, select it by accessible name, and assert the resulting field value.',
+  'Locate table rows by a stable identifier and assert two values in the same row.',
+  'Search the current page for a stable record ID. Advance until found or until Next is disabled, with a bounded search.',
+  'Set up the popup wait before the click. Assert the new tab’s URL or heading and confirm the original tab remains usable.',
+  'Use frameLocator to scope an action to an iframe and assert an outcome inside the frame.',
+  'Use a fixture file for upload. Register the download wait before the click and assert the suggested filename or file content.',
+  'Register the dialog handler before triggering it. Assert the dialog text, handle the dialog, then verify the page outcome.',
+  'Route one matching test request and fulfill it with a small JSON fixture. Assert that the UI renders the fixture.',
+  'Mock a 500 response for one test request. Assert an actionable error and that the flow remains in the expected state.',
+  'Create an auth setup project, write storage state locally, and prove a dependent test opens a signed-in page with a fresh context.',
+  'Create a typed fixture using test.extend. Show setup, await use(resource), and cleanup, then consume it from a test.',
+  'Read a typed set of JSON cases, generate distinct test names, and assert each row’s expected result.',
+  'Configure distinct browser projects, run the same smoke spec across them, and compare the per-project results.',
+  'Generate a trace for a deliberately failing test. Use the action log and DOM snapshot to explain the failure, then verify the fix.',
+  'Prepare a unique cart and synthetic checkout data. Verify the item, total, confirmation, and order history for that same purchase.',
+];
+const scenarioFollowups = [
+  'How would you compare the CI trace, DOM, and viewport to your local run before changing the locator?',
+  'What would the actionability log tell you about overlays, animations, or which element receives the click?',
+  'Would you wait for a particular response, a loading indicator to disappear, or a business-visible state? What makes that signal reliable?',
+  'How would you detect shared storage, leaked server data, or test order dependencies?',
+  'Which resources should be unique per test or per worker, and how would you tear them down?',
+  'How would you reuse authentication while still testing login separately and handling expiry?',
+  'How would you prove the UI recovers on retry and does not silently drop the user’s input?',
+  'How would you handle a virtualized list where offscreen options are absent from the DOM?',
+  'How would you bound pagination so a missing record fails clearly?',
+  'How would you use a supported test OTP channel or stub in a test environment and still retain coverage for real verification?',
+  'How would you separate a WebKit implementation difference from an application bug using a minimal test?',
+  'How would you collect enough evidence to distinguish a race from a data or environment dependency?',
+  'How would you choose identifiers and isolation boundaries so shards can also run together safely?',
+  'Which cases would you put at API, component, and UI levels, and how would that affect ownership and run time?',
+  'Which checks would block promotion, and what evidence would you publish with the deployed version?',
+  'Which payment outcomes would you cover in a provider sandbox, and which would you simulate in a separate suite?',
+  'How would you verify the suite distinguishes a blocked environment from a product failure?',
+  'How would you enforce environment-specific test identities and keep destructive operations out of production checks?',
+  'How would you measure bottlenecks and prove that a faster run preserves the most important coverage?',
+];
+const promptFollowups = {
+  2: 'How do the test runner, browser process, context, and page relate in a two-worker run?',
+  17: 'When would you listen for page.popup instead of context.page, and why must the listener be registered first?',
+  32: 'Why might count() succeed when click() throws for the same locator?',
+  47: 'What does click() check beyond visibility, and which evidence would show an overlay intercepting pointer events?',
+  53: 'How would you distinguish two concurrent requests to the same URL?',
+  69: 'How does await expect(locator).toHaveText() behave differently from checking the result of a single textContent() call?',
+  81: 'What changes when the shadow root is closed or the selector uses XPath?',
+  104: 'What happens to a worker-scoped fixture if a failed test causes the runner to start a replacement worker?',
+  130: 'Which browser storage does storageState capture, and how would you handle an application that uses sessionStorage?',
+  147: 'Would a completed response with HTTP 500 emit requestfailed? Describe where you would record it.',
+  151: 'When does a request context share cookies with the browser context, and when would you create an isolated one?',
+  159: 'How would you validate response shape at runtime and still assert the important business values?',
+  178: 'What kind of intermittent failure could come from forgetting to await a Playwright action?',
+  183: 'What does a TypeScript interface guarantee about JSON received from a server at runtime?',
+  214: 'What qualifies as flaky if a failed first attempt passes on retry, and how would you report that?',
+};
+
+const query = byId('search');
+const topicFilter = byId('topicFilter');
+const statusFilter = byId('statusFilter');
+const questionList = byId('questionList');
+const practiceDialog = byId('practiceDialog');
+const backupDialog = byId('backupDialog');
+const notes = byId('notes');
+const practiceStatus = byId('practiceStatus');
+const practiceConfidence = byId('practiceConfidence');
+const practiceDate = byId('practiceDate');
+const checkboxes = [...document.querySelectorAll('.skill-check')];
+const markComplete = byId('markComplete');
+const startPractice = byId('startPractice');
+
+let storageAvailable = true;
+let state = load();
+let visibleLimit = pageSize;
+let current = null;
+let queue = [];
+let practiceSource = null;
+let pendingBackup = null;
+let backupUrl = null;
+
+function make(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+
+function validDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : '';
+}
+
+function rating(value) {
+  return Number.isInteger(value) && value >= 1 && value <= 5 ? value : 0;
+}
+
+function emptyState() {
+  return { version: 1, questions: {}, review: {}, last: null };
+}
+
+function normalize(data) {
+  if (!data || data.version !== 1 || !isRecord(data.questions) || !isRecord(data.review)) {
+    throw new Error('Select a JSON backup exported by this tracker.');
+  }
+  const normalized = emptyState();
+  for (const { id } of questions) {
+    if (!Object.hasOwn(data.questions, id)) continue;
+    const entry = data.questions[id];
+    if (!isRecord(entry)) throw new Error('The backup contains an invalid question entry.');
+    const checks = checkKeys.filter((key) => Array.isArray(entry.checks) && entry.checks.includes(key));
+    let status = Object.hasOwn(statuses, entry.status) ? entry.status : 'new';
+    if (status === 'complete' && checks.length < checkKeys.length) status = 'progress';
+    normalized.questions[id] = {
+      status,
+      confidence: rating(entry.confidence),
+      revision: validDate(entry.revision),
+      notes: typeof entry.notes === 'string' ? entry.notes : '',
+      checks,
+    };
+  }
+  for (const [index] of syllabus.review.entries()) {
+    if (!Object.hasOwn(data.review, index)) continue;
+    const entry = data.review[index];
+    if (!isRecord(entry)) throw new Error('The backup contains an invalid final review entry.');
+    normalized.review[index] = { date: validDate(entry.date), confidence: rating(entry.confidence) };
+  }
+  if (byQuestion.has(data.last)) normalized.last = data.last;
+  return normalized;
+}
+
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function load() {
+  try {
+    const saved = localStorage.getItem(storageKey);
+    return saved ? normalize(JSON.parse(saved)) : emptyState();
+  } catch {
+    storageAvailable = false;
+    return emptyState();
+  }
+}
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    storageAvailable = true;
+  } catch {
+    storageAvailable = false;
+  }
+  renderStorage();
+}
+
+function renderStorage() {
+  byId('storageLabel').textContent = storageAvailable ? 'Progress saved on this browser' : 'Local save unavailable · export a backup';
+}
+
+function announce(message) {
+  byId('announcement').textContent = message;
+}
+
+function entryFor(id) {
+  return state.questions[id] ?? { status: 'new', confidence: 0, revision: '', notes: '', checks: [] };
+}
+
+function today() {
+  const date = new Date();
+  const pad = (number) => String(number).padStart(2, '0');
+  return [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join('-');
+}
+
+function due(entry, date) {
+  return Boolean(entry.revision && entry.revision <= date);
+}
+
+function confidenceOptions(select) {
+  for (const [value, label] of confidenceLabels.entries()) {
+    select.add(new Option(label, value || ''));
+  }
+}
+
+function mountNavigation() {
+  const nav = byId('topicNav');
+  for (const section of syllabus.sections) {
+    topicFilter.add(new Option(section.title, section.id));
+    const button = make('button', 'topic');
+    button.type = 'button';
+    button.setAttribute('aria-pressed', 'false');
+    button.dataset.topic = section.id;
+    const index = make('span', 'topic-id', String(section.id).padStart(2, '0'));
+    index.setAttribute('aria-hidden', 'true');
+    button.append(index, make('span', 'topic-name', section.title), make('span', 'topic-count', ''));
+    button.addEventListener('click', () => {
+      setView('library');
+      query.value = '';
+      statusFilter.value = 'all';
+      topicFilter.value = String(section.id);
+      resetList();
+      byId('bankTitle').scrollIntoView({ block: 'start' });
+    });
+    nav.append(button);
+  }
+}
+
+function setView(view) {
+  const library = view === 'library';
+  byId('library').hidden = !library;
+  byId('review').hidden = library;
+  byId('breadcrumb').textContent = library ? 'Question bank' : 'Final review';
+  for (const [id, active] of [['libraryNav', library], ['reviewNav', !library]]) {
+    const button = byId(id);
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+  updateTopics();
+  window.scrollTo(0, 0);
+}
+
+function updateTopics() {
+  for (const button of byId('topicNav').children) {
+    const section = syllabus.sections[Number(button.dataset.topic) - 1];
+    const count = section.items.filter(({ id }) => entryFor(id).status === 'complete').length;
+    const active = !byId('library').hidden && topicFilter.value === button.dataset.topic;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+    button.querySelector('.topic-count').textContent = count + '/' + section.items.length;
+    button.setAttribute('aria-label', section.title + ', ' + count + ' of ' + section.items.length + ' completed');
+  }
+}
+
+function renderStats() {
+  const counts = { new: 0, progress: 0, complete: 0, revision: 0 };
+  let dueCount = 0;
+  let ratings = 0;
+  let totalRating = 0;
+  const date = today();
+  for (const { id } of questions) {
+    const entry = entryFor(id);
+    counts[entry.status]++;
+    if (due(entry, date)) dueCount++;
+    if (entry.confidence) {
+      ratings++;
+      totalRating += entry.confidence;
+    }
+  }
+  byId('completedCount').textContent = counts.complete;
+  byId('progressBar').value = counts.complete;
+  byId('inProgressCount').textContent = counts.progress;
+  byId('notStartedLabel').textContent = counts.new + ' not started';
+  byId('revisionCount').textContent = counts.revision;
+  byId('dueLabel').textContent = dueCount + ' due for revision';
+  byId('confidenceValue').textContent = ratings ? (totalRating / ratings).toFixed(1) : '—';
+  byId('ratedLabel').textContent = ratings + (ratings === 1 ? ' prompt rated' : ' prompts rated');
+  startPractice.firstChild.textContent = state.last ? 'Resume practice ' : 'Start practice ';
+}
+
+function filteredQuestions() {
+  const words = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const topic = topicFilter.value;
+  const status = statusFilter.value;
+  const date = today();
+  return questions.filter((item) => {
+    if (topic !== 'all' && String(item.section) !== topic) return false;
+    const entry = entryFor(item.id);
+    if (status === 'due' && !due(entry, date)) return false;
+    if (status !== 'all' && status !== 'due' && entry.status !== status) return false;
+    const id = String(item.id).padStart(3, '0');
+    const haystack = (item.title + ' ' + item.sectionTitle).toLowerCase();
+    return words.every((word) => {
+      if (/^#?\d+$/.test(word)) return Number(word.replace('#', '')) === item.id || haystack.includes(word);
+      return haystack.includes(word) || word === '#' + id;
+    });
+  });
+}
+
+function resetList() {
+  visibleLimit = pageSize;
+  renderQuestions();
+  updateTopics();
+}
+
+function renderQuestions() {
+  questionList.replaceChildren();
+  const matching = filteredQuestions();
+  const visible = matching.slice(0, visibleLimit);
+  byId('resultCount').textContent = visible.length < matching.length
+    ? 'Showing ' + visible.length + ' of ' + matching.length
+    : matching.length + (matching.length === 1 ? ' prompt' : ' prompts');
+  byId('listFooter').hidden = matching.length <= visibleLimit;
+  if (!matching.length) {
+    const empty = make('div', 'empty');
+    const reset = make('button', 'button secondary', 'Clear filters');
+    reset.type = 'button';
+    reset.addEventListener('click', () => {
+      query.value = '';
+      topicFilter.value = 'all';
+      statusFilter.value = 'all';
+      resetList();
+      query.focus();
+    });
+    empty.append(make('p', '', 'No prompts match these filters.'), reset);
+    questionList.append(empty);
+    return;
+  }
+  const fragment = document.createDocumentFragment();
+  const sequence = matching.map((item) => item.id);
+  let group;
+  for (const item of visible) {
+    if (group?.dataset.section !== String(item.section)) {
+      group = make('section', 'group');
+      group.dataset.section = item.section;
+      const header = make('header', 'group-head');
+      const count = matching.filter((question) => question.section === item.section).length;
+      header.append(make('h3', '', item.sectionTitle), make('span', '', count + (count === 1 ? ' prompt' : ' prompts')));
+      group.append(header);
+      fragment.append(group);
+    }
+    group.append(questionRow(item, sequence));
+  }
+  questionList.append(fragment);
+}
+
+function questionRow(item, sequence) {
+  const entry = entryFor(item.id);
+  const row = make('button', 'question');
+  row.type = 'button';
+  row.id = 'question-' + item.id;
+  const meta = make('span', 'question-meta');
+  if (entry.confidence) meta.append(make('span', 'question-rating', entry.confidence + '/5'));
+  meta.append(make('span', 'chip ' + entry.status, statuses[entry.status]));
+  const arrow = make('span', 'question-next', '›');
+  arrow.setAttribute('aria-hidden', 'true');
+  row.append(make('span', 'question-id', '#' + String(item.id).padStart(3, '0')), make('span', 'question-title', item.title), meta, arrow);
+  row.addEventListener('click', () => openPractice(item.id, sequence, row.id));
+  return row;
+}
+
+function renderOverview() {
+  renderStats();
+  updateTopics();
+  renderQuestions();
+}
+
+function openPractice(id, sequence, source) {
+  queue = sequence;
+  practiceSource = source;
+  renderPractice(id);
+  practiceDialog.showModal();
+}
+
+function renderPractice(id) {
+  current = id;
+  state.last = id;
+  save();
+  const question = byQuestion.get(id);
+  const entry = entryFor(id);
+  const [guide, followup] = guidance[question.section - 1];
+  const index = queue.indexOf(id);
+  byId('practiceTopic').textContent = '#' + String(id).padStart(3, '0') + ' · ' + question.sectionTitle;
+  byId('practiceTitle').textContent = question.title;
+  byId('guideTitle').textContent = question.section === 21 ? 'Coding brief' : 'Practice approach';
+  byId('practiceGuide').textContent = codingTasks[id - 243] ?? guide;
+  byId('followupText').textContent = promptFollowups[id] ?? scenarioFollowups[id - 263] ?? followup;
+  byId('followup').open = false;
+  byId('practicePosition').textContent = (index + 1) + ' / ' + queue.length;
+  byId('prevPractice').disabled = index <= 0;
+  byId('nextPractice').disabled = index >= queue.length - 1;
+  notes.value = entry.notes;
+  practiceStatus.value = entry.status;
+  practiceConfidence.value = entry.confidence || '';
+  practiceDate.value = entry.revision;
+  for (const checkbox of checkboxes) checkbox.checked = entry.checks.includes(checkbox.value);
+  updateCompletion(entry);
+  practiceDialog.querySelector('.dialog-body').scrollTop = 0;
+}
+
+function updateCompletion(entry) {
+  const ready = entry.checks.length === checkKeys.length;
+  practiceStatus.querySelector('option[value=complete]').disabled = !ready;
+  markComplete.disabled = !ready || entry.status === 'complete';
+  markComplete.textContent = entry.status === 'complete' ? 'Completed' : 'Mark completed';
+}
+
+function updatePractice(field) {
+  const previous = entryFor(current);
+  const values = {
+    status: practiceStatus.value,
+    confidence: Number(practiceConfidence.value),
+    revision: practiceDate.value,
+    notes: notes.value,
+    checks: checkboxes.filter((box) => box.checked).map((box) => box.value),
+  };
+  if (field !== 'status' && previous.status === 'new' && (values.notes.trim() || values.confidence || values.checks.length)) {
+    values.status = 'progress';
+  }
+  if (values.status === 'complete' && values.checks.length < checkKeys.length) values.status = 'progress';
+  state.questions[current] = values;
+  save();
+  practiceStatus.value = values.status;
+  updateCompletion(values);
+  renderStats();
+  updateTopics();
+}
+
+function renderReview() {
+  const container = byId('reviewGrid');
+  container.replaceChildren();
+  for (const [index, area] of syllabus.review.entries()) {
+    const entry = state.review[index] ?? { date: '', confidence: 0 };
+    const card = make('article', 'review-card');
+    const fields = make('div', 'field-row');
+    const date = make('input');
+    date.type = 'date';
+    date.value = entry.date;
+    date.setAttribute('aria-label', area + ' completion date');
+    const confidence = make('select');
+    confidenceOptions(confidence);
+    confidence.value = entry.confidence || '';
+    confidence.setAttribute('aria-label', area + ' overall confidence');
+    for (const [title, field] of [['Completion date', date], ['Overall confidence', confidence]]) {
+      const label = make('label', 'field', title);
+      label.append(field);
+      fields.append(label);
+      field.addEventListener('change', () => {
+        state.review[index] = { date: date.value, confidence: Number(confidence.value) };
+        save();
+      });
+    }
+    card.append(make('h2', '', area), fields);
+    container.append(card);
+  }
+}
+
+function clearImport() {
+  pendingBackup = null;
+  byId('confirmImport').hidden = true;
+  byId('importFile').value = '';
+}
+
+function exportProgress() {
+  if (backupUrl) URL.revokeObjectURL(backupUrl);
+  const payload = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  backupUrl = URL.createObjectURL(payload);
+  const link = make('a');
+  link.href = backupUrl;
+  link.download = 'sdet-progress-' + today() + '.json';
+  link.click();
+  byId('backupFeedback').textContent = 'Progress backup exported.';
+}
+
+function bindEvents() {
+  byId('libraryNav').addEventListener('click', () => {
+    topicFilter.value = 'all';
+    resetList();
+    setView('library');
+  });
+  byId('reviewNav').addEventListener('click', () => setView('review'));
+  query.addEventListener('input', resetList);
+  topicFilter.addEventListener('change', resetList);
+  statusFilter.addEventListener('change', resetList);
+  byId('loadMore').addEventListener('click', () => {
+    const firstNew = filteredQuestions()[visibleLimit];
+    visibleLimit += pageSize;
+    renderQuestions();
+    if (firstNew) byId('question-' + firstNew.id).focus();
+  });
+  startPractice.addEventListener('click', () => {
+    const date = today();
+    const recorded = state.last && entryFor(state.last);
+    const next = questions.find(({ id }) => due(entryFor(id), date))
+      ?? (recorded && recorded.status !== 'complete' ? byQuestion.get(state.last) : null)
+      ?? questions.find(({ id }) => entryFor(id).status !== 'complete')
+      ?? questions[0];
+    openPractice(next.id, questions.map(({ id }) => id), 'startPractice');
+  });
+  byId('closePractice').addEventListener('click', () => practiceDialog.close());
+  practiceDialog.addEventListener('close', () => {
+    current = null;
+    renderOverview();
+    (byId(practiceSource) ?? query).focus();
+  });
+  byId('prevPractice').addEventListener('click', () => renderPractice(queue[queue.indexOf(current) - 1]));
+  byId('nextPractice').addEventListener('click', () => renderPractice(queue[queue.indexOf(current) + 1]));
+  notes.addEventListener('input', () => updatePractice('notes'));
+  practiceStatus.addEventListener('change', () => updatePractice('status'));
+  practiceConfidence.addEventListener('change', () => updatePractice('confidence'));
+  practiceDate.addEventListener('change', () => updatePractice('revision'));
+  for (const checkbox of checkboxes) checkbox.addEventListener('change', () => updatePractice('checks'));
+  markComplete.addEventListener('click', () => {
+    practiceStatus.value = 'complete';
+    updatePractice('status');
+    announce('Prompt marked completed.');
+    byId('nextPractice').focus();
+  });
+  byId('backupButton').addEventListener('click', () => {
+    clearImport();
+    byId('backupFeedback').textContent = '';
+    backupDialog.showModal();
+  });
+  byId('closeBackup').addEventListener('click', () => backupDialog.close());
+  byId('exportButton').addEventListener('click', exportProgress);
+  byId('importButton').addEventListener('click', () => byId('importFile').click());
+  byId('importFile').addEventListener('change', async (event) => {
+    const file = event.target.files[0];
+    clearImport();
+    if (!file) return;
+    try {
+      const imported = normalize(JSON.parse(await file.text()));
+      if (!backupDialog.open) return;
+      pendingBackup = imported;
+      byId('backupFeedback').textContent = 'Backup loaded. Confirm to replace the current progress.';
+      byId('confirmImport').hidden = false;
+    } catch (error) {
+      byId('backupFeedback').textContent = error instanceof SyntaxError ? 'This file could not be read as a JSON backup.' : error.message;
+    }
+  });
+  byId('replaceButton').addEventListener('click', () => {
+    if (!pendingBackup) return;
+    state = pendingBackup;
+    clearImport();
+    save();
+    renderOverview();
+    renderReview();
+    byId('backupFeedback').textContent = storageAvailable ? 'Progress restored.' : 'Progress restored for this session. Local storage is unavailable.';
+    byId('exportButton').focus();
+  });
+  byId('cancelImport').addEventListener('click', () => {
+    clearImport();
+    byId('backupFeedback').textContent = 'Import canceled.';
+    byId('importButton').focus();
+  });
+}
+
+for (const [value, label] of Object.entries(statuses)) practiceStatus.add(new Option(label, value));
+confidenceOptions(practiceConfidence);
+byId('downloadPage').hidden = location.protocol === 'file:';
+mountNavigation();
+bindEvents();
+renderReview();
+renderStorage();
+renderOverview();
+</script>
+</body>
+</html>
